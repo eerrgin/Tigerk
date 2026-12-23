@@ -21,9 +21,9 @@ jobs:
         with:
           python-version: "3.12"
       - name: Compile Python modules
-        run: python -m py_compile ag.py aktivasyon.py denetci.py egitim.py katman.py kayip.py main.py mantik.py noron.py test_tigerk.py tigerk_kur.py tigerk_v0.py ve_kapisi.py xor_kapisi.py
+        run: python -m py_compile benchmark_csv.py test_benchmark_csv.py ag.py aktivasyon.py denetci.py egitim.py katman.py kayip.py main.py mantik.py noron.py test_tigerk.py tigerk_kur.py tigerk_v0.py ve_kapisi.py xor_kapisi.py
       - name: Run unit tests
-        run: python -m unittest test_tigerk -v
+        run: python -m unittest test_tigerk test_benchmark_csv -v
       - name: Smoke-test modular demo
         run: python main.py
       - name: Smoke-test single-file teaching example
