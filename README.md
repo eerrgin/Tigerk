@@ -47,3 +47,15 @@ Anlatım, o çalıştırmanın kendi sayılarıdır. Formül metne sonradan yap�
 Bu, küçük ve açıklanabilir bir eğitim uygulamasıdır; üretim makine öğrenmesi çerçevesi veya genel amaçlı dil modeli değildir. AND kapısına ait test, yalnızca bu küçük örneğin beklenen davranışını doğrular.
 
 **Atölye:** Ergin Teknik Atölye
+
+
+## Reproducible CSV benchmark
+
+\`benchmark_csv.py\` trains the repository's actual \`Ag\` implementation. Inputs need numeric feature columns and one sigmoid-compatible target in \`[0, 1]\`. An optional \`split\` column may label rows \`train\`, \`validation\`, or \`test\`; only \`train\` rows fit the network and only \`test\` rows are scored. Without explicit splits, a deterministic seeded holdout is created. Min-max scaling is fitted on training rows only.
+
+\`\`\`bash
+python benchmark_csv.py --tigerk-dir . --csv dataset.csv --target target --seed 11 --epochs 300 --output tigerk-validation.json
+python -m unittest test_benchmark_csv -v
+\`\`\`
+
+The JSON report contains MAE, RMSE, bias, R², held-out predictions and split sizes. Keep a documented dataset source, license, target definition and split policy with each run. The benchmark does not make a small teaching network a production ML system.
