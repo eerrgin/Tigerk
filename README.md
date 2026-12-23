@@ -54,7 +54,7 @@ Bu, küçük ve açıklanabilir bir eğitim uygulamasıdır; üretim makine öğ
 \`benchmark_csv.py\` trains the repository's actual \`Ag\` implementation. Inputs need numeric feature columns and one sigmoid-compatible target in \`[0, 1]\`. An optional \`split\` column may label rows \`train\`, \`validation\`, or \`test\`; only \`train\` rows fit the network and only \`test\` rows are scored. Without explicit splits, a deterministic seeded holdout is created. Min-max scaling is fitted on training rows only.
 
 \`\`\`bash
-python benchmark_csv.py --tigerk-dir . --csv dataset.csv --target target --seed 11 --epochs 300 --output tigerk-validation.json
+python benchmark_csv.py --tigerk-dir . --csv dataset.csv --target target --seed 11 --epochs 300 --provenance measured --output tigerk-validation.json
 python -m unittest test_benchmark_csv -v
 \`\`\`
 
