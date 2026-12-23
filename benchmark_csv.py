@@ -29,7 +29,7 @@ def load(path,target):
     with open(path,newline="",encoding="utf-8-sig") as stream:
         reader=csv.DictReader(stream)
         if not reader.fieldnames or target not in reader.fieldnames: raise ValueError("CSV target column missing")
-        features=[name for name in reader.fieldnames if name not in {target,"split","sample_id","provenance"}]
+        features=[name for name in reader.fieldnames if name not in {target,"split","sample_id","provenance","dataset","seed","fold","group"}]
         if not features: raise ValueError("At least one numeric feature is required")
         records=[]
         for index,row in enumerate(reader,start=2):
