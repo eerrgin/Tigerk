@@ -21,8 +21,8 @@ def scale(train,other):
     width=len(train[0][0])
     low=[min(row[0][i] for row in train) for i in range(width)]
     high=[max(row[0][i] for row in train) for i in range(width)]
-    def apply(row):
-        return [0.0 if high[i]==low[i] else (row[0][i]-low[i])/(high[i]-low[i]) for i in range(width)]
+    def apply(features):
+        return [0.0 if high[i]==low[i] else (features[i]-low[i])/(high[i]-low[i]) for i in range(width)]
     return [(apply(x),y,m) for x,y,m in train],[(apply(x),y,m) for x,y,m in other]
 
 def load(path,target):
