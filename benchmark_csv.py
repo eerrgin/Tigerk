@@ -29,7 +29,7 @@ def load(path,target):
     with open(path,newline="",encoding="utf-8-sig") as stream:
         reader=csv.DictReader(stream)
         if not reader.fieldnames or target not in reader.fieldnames: raise ValueError("CSV target column missing")
-        features=[name for name in reader.fieldnames if name not in {target,"split","sample_id"}]
+        features=[name for name in reader.fieldnames if name not in {target,"split","sample_id","provenance"}]
         if not features: raise ValueError("At least one numeric feature is required")
         records=[]
         for index,row in enumerate(reader,start=2):
@@ -43,6 +43,7 @@ def load(path,target):
     return features,records
 
 def run(tigerk_dir,csv_path,target,seed=11,epochs=300,test_fraction=.2,learning_rate=.3,provenance="measured"):
+    if provenance not in {"measured","synthetic"}: raise ValueError("provenance must be measured or synthetic")
     sys.path.insert(0,str(Path(tigerk_dir).resolve()))
     from ag import Ag
     features,records=load(csv_path,target)
@@ -67,17 +68,25 @@ def run(tigerk_dir,csv_path,target,seed=11,epochs=300,test_fraction=.2,learning_
     return {"project":"Tigerk","engine":"Ag","features":features,"target":target,"seed":seed,
             "epochs":epochs,"train_n":len(train),"test_n":len(test),"metrics":metrics(actual,predicted),
             "predictions":predictions,"preprocessing":"min-max fitted on train rows only",
-            "split_method":"explicit CSV split" if explicit else "seeded holdout","provenance":provenance,"dataset":Path(csv_path).name}
+            "split_method":"explicit CSV split" if explicit else "seeded holdout",
+            "provenance":provenance,"dataset":Path(csv_path).name}
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--tigerk-dir",required=True); parser.add_argument("--csv",required=True)
     parser.add_argument("--target",required=True); parser.add_argument("--seed",type=int,default=11)
     parser.add_argument("--epochs",type=int,default=300); parser.add_argument("--test-fraction",type=float,default=.2)
-    parser.add_argument("--learning-rate",type=float,default=.3); parser.add_argument("--output",default="tigerk-validation.json")\n    parser.add_argument("--csv-output",default="tigerk-validation.csv"); parser.add_argument("--provenance",choices=["measured","synthetic"],required=True)
+    parser.add_argument("--learning-rate",type=float,default=.3); parser.add_argument("--output",default="tigerk-validation.json")
+    parser.add_argument("--csv-output",default="tigerk-validation.csv")
+    parser.add_argument("--provenance",choices=["measured","synthetic"],required=True)
     args=parser.parse_args()
     if args.epochs<1 or not 0<args.test_fraction<1 or args.learning_rate<=0: parser.error("invalid training parameters")
     result=run(args.tigerk_dir,args.csv,args.target,args.seed,args.epochs,args.test_fraction,args.learning_rate,args.provenance)
-    Path(args.output).write_text(json.dumps(result,indent=2,allow_nan=False),encoding="utf-8")\n    with open(args.csv_output,"w",newline="",encoding="utf-8") as stream:\n        writer=csv.DictWriter(stream,fieldnames=["dataset","seed","split","sample_id","actual","predicted","provenance"])\n        writer.writeheader()\n        for row in result["predictions"]: writer.writerow({"dataset":result["dataset"],**row})
+    Path(args.output).write_text(json.dumps(result,indent=2,allow_nan=False),encoding="utf-8")
+    with open(args.csv_output,"w",newline="",encoding="utf-8") as stream:
+        writer=csv.DictWriter(stream,fieldnames=["dataset","seed","split","sample_id","actual","predicted","provenance"])
+        writer.writeheader()
+        for row in result["predictions"]:
+            writer.writerow({"dataset":result["dataset"],**row})
     print(json.dumps({k:v for k,v in result.items() if k!="predictions"},indent=2,allow_nan=False))
 if __name__=="__main__": main()
